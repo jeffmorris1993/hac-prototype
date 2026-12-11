@@ -37,7 +37,29 @@
       if (v === undefined || v === null) continue;
       props[name] = v;
     }
+    if (tl === "img") imgProps(props);
     return h.apply(null, [t, props].concat(kids(node.c, ctx)));
+  }
+  // Responsive, sharp images: srcset from the build manifest, lazy below the fold, fade in once decoded.
+  function imgProps(p) {
+    var m = (window.DC_IMG || {})[p.src];
+    var eager = p.fetchpriority === "high" || p.loading === "eager";
+    if (m) {
+      p.srcset = m.srcset;
+      if (!p.sizes) p.sizes = /hero__img/.test(p.class || "") ? "100vw" : /logo/.test(p.src || "") ? "160px" : /lib-cover__img/.test(p.class || "") ? "(max-width: 760px) 100vw, 420px" : "(max-width: 760px) 100vw, 50vw";
+    }
+    p.decoding = eager ? "sync" : "async";
+    if (!p.loading && !eager) p.loading = "lazy";
+    if (eager || /logo/.test(p.src || "")) return;
+    p["class"] = ((p["class"] || "") + " dc-img").trim();
+    var userRef = p.ref;
+    p.ref = function (el) {
+      if (el) {
+        var done = function () { el.classList.add("is-in"); };
+        if (el.complete && el.naturalWidth) done(); else { el.addEventListener("load", done, { once: true }); el.addEventListener("error", done, { once: true }); }
+      }
+      if (typeof userRef === "function") userRef(el);
+    };
   }
   window.dcMount = function (tree, Logic, el) {
     var C = Logic;
