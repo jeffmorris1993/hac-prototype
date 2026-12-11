@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consulting | Housing Assistance Council</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/hac-logo.png">
+<link rel="stylesheet" href="/assets/hac.css">
+<link rel="stylesheet" href="/assets/studio.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+<style>#app{display:contents}</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>This prototype needs JavaScript.</noscript>
+<script src="/js/preact.min.js"></script>
+<script src="/js/dc-lite.js"></script>
+<script src="/js/consulting.tree.js"></script>
+<script src="/js/consulting.logic.js"></script>
+<script>dcMount(window.DC_TREE, window.DC_LOGIC, document.getElementById("app"));</script>
+</body>
+</html>
