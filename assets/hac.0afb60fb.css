@@ -1092,3 +1092,52 @@ select option{color:var(--charcoal);background:#fff;font-weight:500}
   .hero__sub{max-width:36ch}
 }
 @media (max-width:430px){.hero__ctas{grid-template-columns:1fr;width:100%}.hero__facts li{padding:0 12px}}
+/* ===== Polish pass: consistency on every screen ===== */
+.eyebrow::before{display:none}
+.eyebrow{gap:0}
+h1,h2,h3,.h1,.h2,.h3,.display,.lib-card__title,.event a{text-wrap:balance}
+p{text-wrap:pretty}
+/* event date tiles: one size for all */
+.event{grid-template-columns:76px 1fr;align-items:center}
+.event__date,.event__date.tbd{width:76px;height:76px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}
+@media (max-width:600px){
+  /* buttons in a row: same width, stacked */
+  .btn-row{flex-direction:column;align-items:stretch}
+  .btn-row>.btn{width:100%;justify-content:center}
+  .btn-row>.link-arrow{align-self:flex-start}
+  /* groups of text links: one per line */
+  :where(div,p,nav):has(> .link-arrow + .link-arrow){display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  /* filter chips: one tidy row you can swipe */
+  .chips,.lib-chips,.con-areas{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(-1 * var(--margin));padding-inline:var(--margin);scroll-padding-inline:var(--margin);-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar,.lib-chips::-webkit-scrollbar,.con-areas::-webkit-scrollbar{display:none}
+  .chips>*,.lib-chips>*,.con-areas>*{flex:none;white-space:nowrap}
+  /* footer: brand centered, links in an even grid */
+  .footer__brand{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .footer__brand .logo-plate img{height:48px}
+  .footer__brand address{margin-top:16px;line-height:1.6}
+  .socials{justify-content:center}
+  .footer__cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 20px}
+  .footer__bottom{text-align:center;justify-content:center}
+}
+/* no decorative dashes on category labels either */
+.con-card__cat::before{display:none}
+.con-card__cat{gap:0}
+@media (max-width:600px){
+  /* calmer, even vertical rhythm */
+  .section{padding-block:64px}
+  .section--tight{padding-block:56px}
+  .con-paths{padding:56px 0 40px}.con-catalog{padding:40px 0 64px}.con-steps{padding:64px 0}.con-exp{padding:0 0 64px}
+  /* sections that open with a full-bleed photo: photo meets the top edge */
+  .stories.section{padding-top:0}
+  .stories__media{margin-left:calc(-1 * var(--margin));margin-right:calc(-1 * var(--margin))}
+  .con-exp__media{margin-top:0}
+  /* featured publications: one per row, wide cover */
+  .pubs{grid-template-columns:1fr;gap:28px;margin-top:32px}
+  .pubs .cover{aspect-ratio:16/9}
+  .pubs .cover__title{font-size:26px;max-width:80%}
+  /* footer legal links: tidy two-by-two */
+  .footer__bottom nav{display:grid;grid-template-columns:repeat(2,auto);justify-content:center;gap:10px 28px}
+}
+@media (max-width:600px){ main .btn:not(.lib-filterbtn){width:100%;justify-content:center} }
+.lib-intro__kicker::before{display:none}
+@media (max-width:600px){ main .lib-search__row .btn{width:auto;flex:0 0 auto;padding:0 18px} }
