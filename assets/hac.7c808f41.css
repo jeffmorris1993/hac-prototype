@@ -1141,3 +1141,7 @@ p{text-wrap:pretty}
 @media (max-width:600px){ main .btn:not(.lib-filterbtn){width:100%;justify-content:center} }
 .lib-intro__kicker::before{display:none}
 @media (max-width:600px){ main .lib-search__row .btn{width:auto;flex:0 0 auto;padding:0 18px} }
+@media (max-width:860px){
+  .hero__gable{height:60px}
+  .hero__content{padding-bottom:max(104px,12svh)}
+}
