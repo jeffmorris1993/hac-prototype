@@ -592,7 +592,7 @@ button{font:inherit;cursor:pointer}
 .crumbs li{display:flex;align-items:center;gap:6px}
 .crumbs li + li::before{content:"/";color:#8A9A9E}
 .crumbs a,.crumbs__btn{color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;font:inherit;font-weight:600;cursor:pointer;min-height:32px}
-.crumbs li[aria-current]{color:var(--charcoal);font-weight:600;max-width:40ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumbs li[aria-current]{color:var(--charcoal);font-weight:600}
 
 .lib-intro{background:var(--cream);border-bottom:1px solid var(--line);overflow:hidden}
 .lib-intro__grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);min-height:300px}

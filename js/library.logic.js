@@ -440,7 +440,7 @@ class Component extends DCLogic {
       return { label: label, panelId: "fg-" + key, open: open, expanded: open ? "true" : "false", isList: true, isDate: false,
         selectedLabel: sel.length ? sel.length + " selected" : "",
         toggle: function () { const og = Object.assign({}, s.openGroups); og[key] = !open; self.setState({ openGroups: og }); },
-        options: facet(skip, field, values, multi).map(function (f) {
+        options: facet(skip, field, values.filter(function (v) { return sel.indexOf(v) >= 0 || all.some(function (r) { const x = r[field]; return Array.isArray(x) ? x.indexOf(v) >= 0 : x === v; }); }), multi).map(function (f) {
           const checked = sel.indexOf(f.v) >= 0;
           return { label: f.v, count: f.n, checked: checked, cls: (f.n === 0 && !checked) ? "is-zero" : "", toggle: function () { self.toggleIn(stateKey, f.v); } };
         }) };
@@ -462,10 +462,10 @@ class Component extends DCLogic {
     const tabBase = all.filter(function (r) { return self.matches(r, s, "tab"); });
     const typeTabs = tabs.map(function (t) {
       const n = t[0] === "all" ? tabBase.length : tabBase.filter(function (r) { return r.tab === t[0]; }).length;
-      return { label: t[1], count: n, pressed: s.type === t[0] ? "true" : "false", select: function () { self.update({ type: t[0] }); } };
-    });
+      return { label: t[1], count: n, pressed: s.type === t[0] ? "true" : "false", select: function () { self.update({ type: t[0] }); }, has: t[0] === "all" || s.type === t[0] || all.some(function (r) { return r.tab === t[0]; }) };
+    }).filter(function (t) { return t.has; });
 
-    const chipDefs = [["Housing preservation", "topic"], ["Farmworker housing", "q:farmworker"], ["Rural veterans", "topic"], ["Heirs’ property", "topic"], ["Rural housing policy", "topic"], ["Disaster recovery", "topic"]];
+    const chipDefs = [["Housing preservation", "topic"], ["Farmworker housing", "q:farmworker"], ["Housing development", "topic"], ["Heirs’ property", "topic"], ["Rural housing policy", "topic"], ["Disaster recovery", "topic"]];
     const topicChips = chipDefs.map(function (c) {
       if (c[1] === "q:farmworker") {
         const on = s.applied === "farmworker";
@@ -523,7 +523,7 @@ class Component extends DCLogic {
       onQuery: function (e) { const v = e.target.value; self.setState({ query: v }); clearTimeout(self.typeT); self.typeT = setTimeout(function () { if (self.state.query !== self.state.applied) self.update({ applied: self.state.query }); }, 300); },
       onSubmit: function (e) { e.preventDefault(); clearTimeout(self.typeT); self.update({ applied: s.query }); },
       clearQuery: function () { self.update({ query: "", applied: "" }); if (self.searchEl) self.searchEl.focus(); },
-      topicChips: topicChips, typeTabs: typeTabs, groups: groups, yearOptions: yearOptions,
+      topicChips: topicChips, typeTabs: typeTabs, totalCount: all.length, groups: groups, yearOptions: yearOptions,
       yearFrom: s.yearFrom, yearTo: s.yearTo,
       onYearFrom: function (e) { self.update({ yearFrom: e.target.value }); },
       onYearTo: function (e) { self.update({ yearTo: e.target.value }); },

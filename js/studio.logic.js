@@ -126,6 +126,9 @@ function todayIso() { const d = new Date(); return d.getFullYear() + "-" + pad(d
 function fmtLong(d) { if (!d) return ""; const p = d.split("-"); if (p.length < 3) return d; return MONTHS[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
 function fmtShort(d) { if (!d) return ""; const p = d.split("-"); if (p.length < 3) return d; return MONTHS[+p[1] - 1].slice(0, 3) + " " + p[0]; }
 function fmtDay(d) { if (!d) return "Not set"; const p = d.split("-"); if (p.length < 3) return d; return MONTHS[+p[1] - 1].slice(0, 3) + " " + (+p[2]) + ", " + p[0]; }
+function dateText(r) { return r && r.dateLabel && r.date === r.origDate ? r.dateLabel : fmtLong(r && r.date); }
+function dateShortText(r) { return r && r.dateShort && r.date === r.origDate ? r.dateShort : fmtShort(r && r.date); }
+function savedLabel(iso) { const t = relTime(iso); if (!t) return ""; return /^[A-Z][a-z]{2} \d/.test(t) ? "Saved on " + t : "Saved " + t.charAt(0).toLowerCase() + t.slice(1); }
 function relTime(iso) {
   if (!iso) return ""; const t = new Date(iso).getTime(); if (isNaN(t)) return "";
   const m = Math.round((Date.now() - t) / 60000);
@@ -158,7 +161,7 @@ function toPublic(r) {
   const words = blocks.map(function (b) { return [b.text, b.items, b.caption, b.title, b.heading].filter(Boolean).join(" "); }).join(" ");
   return {
     id: r.id, title: r.title, shortTitle: r.shortTitle && r.shortTitle !== r.title && r.keepShort ? r.shortTitle : r.title, series: r.series || type, type: type, tab: TAB_OF[type] || "toolkits",
-    date: r.date, dateLabel: fmtLong(r.date), dateShort: fmtShort(r.date), summary: r.summary, about: r.about || paras[0] || r.summary,
+    date: r.date, dateLabel: dateText(r), dateShort: dateShortText(r), summary: r.summary, about: r.about || paras[0] || r.summary,
     topics: (r.topics || []).slice(), program: r.program || "", audience: (r.audience || []).slice(), geo: r.geo || "National", lang: (r.lang && r.lang.length ? r.lang : ["English"]).slice(),
     partners: r.partners || "", authors: r.author || "", pageUrl: r.pageUrl || "", pdfUrl: r.pdfUrl || "",
     text: [r.text || "", r.searchDesc || "", words].join(" ").toLowerCase(),
@@ -170,7 +173,7 @@ function toPublic(r) {
 function baseToRec(b) {
   return {
     id: b.id, title: b.title, shortTitle: b.shortTitle, keepShort: true, series: b.series, slug: slugify(b.shortTitle || b.title), summary: b.summary, about: b.about,
-    date: b.date, author: b.authors || "", partners: b.partners || "", lang: b.lang.slice(), type: b.type, topics: b.topics.slice(), program: b.program,
+    date: b.date, origDate: b.date, dateLabel: b.dateLabel, dateShort: b.dateShort, author: b.authors || "", partners: b.partners || "", lang: b.lang.slice(), type: b.type, topics: b.topics.slice(), program: b.program,
     audience: b.audience.slice(), geo: b.geo, related: [], pageUrl: b.pageUrl, pdfUrl: b.pdfUrl, text: b.text, cover: b.cover,
     blocks: [{ id: "b-about-" + b.id, type: "paragraph", text: b.about }],
     coverImg: "", coverAlt: "", pdfName: fileName(b.pdfUrl), pdfType: b.pdfUrl ? "PDF" : "", pdfSize: "", pdfLabel: b.pdfUrl ? "Download the full report (PDF)" : "",
@@ -299,7 +302,7 @@ class Component extends DCLogic {
     if (!pubs[SAMPLE_ID]) list.push({ id: SAMPLE_ID, status: "draft", rec: sampleRec(), live: null, updated: sAt, revs: [{ id: "r-sample", at: sAt, by: "Demo Editor", note: "Sample resource created", status: "draft", rec: sampleRec() }] });
     BASE.recs.forEach(function (b) {
       if (pubs[b.id]) list.push(pubs[b.id]);
-      else list.push({ id: b.id, status: "published", rec: baseToRec(b), live: b, updated: b.date ? b.date + "T12:00:00Z" : "", revs: [{ id: "r0-" + b.id, at: b.date ? b.date + "T12:00:00Z" : "", by: "Imported", note: "Imported from ruralhome.org", status: "published", rec: baseToRec(b) }] });
+      else list.push({ id: b.id, status: "published", rec: baseToRec(b), live: b, updated: "", imported: true, revs: [{ id: "r0-" + b.id, at: "", by: "Imported", note: "Imported from ruralhome.org", status: "published", rec: baseToRec(b) }] });
     });
     Object.keys(pubs).forEach(function (id) { if (!BASE.recs.some(function (b) { return b.id === id; })) list.push(pubs[id]); });
     return list;
@@ -539,7 +542,7 @@ class Component extends DCLogic {
     });
     const viewTitles = { dashboard: "Dashboard", pages: "Pages", resources: "Research & Resources", editor: "Edit publication", consulting: "Consulting Products", funding: "Funding & Lending", events: "Training & Events", news: "News & Policy", stories: "Community Stories", media: "Media Library", topics: "Topics & Collections", navigation: "Navigation", users: "Users & Roles", settings: "Settings" };
     const crumbs = [{ label: "Content Studio", link: v !== "dashboard", here: v === "dashboard", go: go("dashboard") }];
-    if (v === "editor") { crumbs.push({ label: "Research & Resources", link: true, here: false, go: go("resources") }); crumbs.push({ label: (s.form && s.form.title) ? (s.form.title.length > 42 ? s.form.title.slice(0, 40) + "…" : s.form.title) : "Untitled resource", link: false, here: true }); }
+    if (v === "editor") { crumbs.push({ label: "Research & Resources", link: true, here: false, go: go("resources") }); crumbs.push({ label: (s.form && s.form.title) ? s.form.title : "Untitled resource", link: false, here: true }); }
     else if (v === "module") crumbs.push({ label: (MODULES[s.modKey] || ["Section"])[0], link: false, here: true });
     else if (v !== "dashboard") crumbs.push({ label: viewTitles[v], link: false, here: true });
 
@@ -591,9 +594,9 @@ class Component extends DCLogic {
 
     // ---- dashboard ----
     const sorted = docs.slice().sort(function (a, b) { return (a.updated || "") < (b.updated || "") ? 1 : -1; });
-    const row = function (d) { const b = self.statusBadge(d.status, d.pending); return { title: d.rec.title || "Untitled resource", meta: (d.rec.type || "No type") + " · " + (d.updated ? "updated " + relTime(d.updated) : "update date not recorded"), badge: b, open: function () { self.openDoc(d.id); }, sample: !!d.rec.sample }; };
+    const row = function (d) { const b = self.statusBadge(d.status, d.pending); return { title: d.rec.title || "Untitled resource", meta: (d.rec.type || "No type") + " · " + (d.updated ? "updated " + relTime(d.updated).replace(/^Just now$/, "just now") : (/\d/.test(dateText(d.rec)) ? "published " + dateText(d.rec) + " on ruralhome.org" : "from ruralhome.org, not yet edited here")), badge: b, open: function () { self.openDoc(d.id); }, sample: !!d.rec.sample }; };
     out.dash = {
-      stats: [["all", "Resources"], ["published", "Published"], ["draft", "Drafts"]].map(function (x) { const b = self.statusBadge(x[0]); return { n: x[0] === "all" ? docs.length : (counts[x[0]] || 0), label: x[1], icon: x[0] === "all" ? I.research : b.icon, go: function () { self.setState({ view: "resources", tstatus: x[0], tpage: 1 }); } }; }),
+      stats: [["published", "Published in the Library"], ["draft", "Drafts, not public"]].map(function (x) { const b = self.statusBadge(x[0]); return { n: x[0] === "all" ? docs.length : (counts[x[0]] || 0), label: x[1], icon: x[0] === "all" ? I.research : b.icon, go: function () { self.setState({ view: "resources", tstatus: x[0], tpage: 1 }); } }; }),
       recent: sorted.slice(0, 5).map(row),
       drafts: docs.filter(function (d) { return d.status === "draft"; }).map(row).slice(0, 5),
       review: docs.filter(function (d) { return d.status === "review"; }).map(row),
@@ -670,6 +673,7 @@ class Component extends DCLogic {
     const allIds = vis.map(function (d) { return d.id; });
     const allSel = allIds.length > 0 && allIds.every(function (id) { return s.sel.indexOf(id) >= 0; });
     return {
+      resSummary: (counts.published || 0) + " published in the Library" + ((counts.draft || 0) ? ", " + counts.draft + (counts.draft === 1 ? " draft" : " drafts") + " not yet public" : "") + ".",
       tq: s.tq, onTq: function (e) { self.setState({ tq: e.target.value, tpage: 1 }); },
       statusSeg: [["all", "All", docs.length], ["published", "Published", counts.published || 0], ["draft", "Draft", counts.draft || 0]].map(function (x) { return { label: x[1], n: x[2], pressed: s.tstatus === x[0] ? "true" : "false", go: function () { self.setState({ tstatus: x[0], tpage: 1, sel: [] }); } }; }),
       typeOpts: TYPES.map(function (t) { return { v: t, sel: s.ttype === t }; }), ttype: s.ttype, onTtype: function (e) { self.setState({ ttype: e.target.value, tpage: 1 }); },
@@ -679,7 +683,7 @@ class Component extends DCLogic {
       rows: vis.map(function (d) {
         const r = d.rec; const sel = s.sel.indexOf(d.id) >= 0; const tps = (r.topics || []).map(function (t) { return self.tl(t); });
         return { id: d.id, title: r.title || "Untitled resource", slug: "/resources/" + (r.slug || "untitled"), type: r.type || "Not set", topics: tps.slice(0, 2), more: tps.length > 2 ? "+" + (tps.length - 2) : "", hasMore: tps.length > 2,
-          noTopics: !tps.length, badge: self.statusBadge(d.status, d.pending), date: fmtDay(r.date), updated: d.updated ? relTime(d.updated) : "Not recorded", sample: !!r.sample, live: !!d.live, rowCls: sel ? "is-sel" : "",
+          noTopics: !tps.length, badge: self.statusBadge(d.status, d.pending), date: dateText(r), updated: d.updated ? relTime(d.updated) : "Not yet edited here", sample: !!r.sample, live: !!d.live, rowCls: sel ? "is-sel" : "",
           sel: sel, selLabel: "Select " + (r.title || "untitled resource"), toggle: function () { self.setState({ sel: sel ? s.sel.filter(function (x) { return x !== d.id; }) : s.sel.concat([d.id]) }); },
           edit: function () { self.openDoc(d.id); }, editLabel: "Edit " + (r.title || "untitled resource"), viewLabel: "View " + (r.title || "") + " in the public Library", unpub: function () { self.askUnpublish(d.id); }, unpubLabel: "Unpublish " + (r.title || "") };
       }),
@@ -753,7 +757,7 @@ class Component extends DCLogic {
     });
     const status = this.statusBadge(d.status, d.pending);
     const pvTopics = f.topics.map(function (t) { return self.tl(t); });
-    const relList = (f.related || []).map(function (id) { const x = docs.filter(function (y) { return y.id === id; })[0]; return x ? { title: x.rec.title, type: x.rec.type, date: fmtLong(x.rec.date) } : null; }).filter(Boolean);
+    const relList = (f.related || []).map(function (id) { const x = docs.filter(function (y) { return y.id === id; })[0]; return x ? { title: x.rec.title, type: x.rec.type, date: dateText(x.rec) } : null; }).filter(Boolean);
     const type = f.type || "Resource";
     const cov = f.cover || COVERS[f.type] || COVERS.Guide;
     const seoTitle = f.seoTitle || ((f.title || "Untitled resource") + " | Housing Assistance Council");
@@ -764,7 +768,8 @@ class Component extends DCLogic {
     return {
       ed: {
         f: f, title: f.title || "Untitled resource", status: status, sample: !!f.sample, dirty: s.dirty,
-        savedText: s.dirty ? "Unsaved changes" : (s.savedAt ? "Saved " + relTime(s.savedAt).toLowerCase() : "Not saved yet"), savedCls: "st-saved" + (s.dirty ? " is-dirty" : ""),
+        dateNote: (f.date === f.origDate && f.dateLabel && f.dateLabel !== fmtLong(f.date)) ? "The Library shows this as \u201c" + f.dateLabel + "\u201d. Changing the date replaces that label." : "",
+        savedText: s.dirty ? "Unsaved changes" : (s.savedAt ? savedLabel(s.savedAt) : (d.imported ? (/^\d{4}$/.test(dateText(f)) ? "Published on ruralhome.org in " + dateText(f) + ". " : /\d/.test(dateText(f)) ? "Published on ruralhome.org " + dateText(f) + ". " : "From ruralhome.org. ") + "Not yet edited here." : "Not saved yet")), savedCls: "st-saved" + (s.dirty ? " is-dirty" : ""),
         live: !!d.live, notLive: !d.live, scheduled: d.status === "scheduled", schedText: d.scheduledAt ? "Publishes " + fmtWhen(d.scheduledAt) + " (simulated)" : "",
         canPublish: this.canPublish(), cantPublish: !this.canPublish(), roleNote: "Simulated role: " + this.role(),
         publishLabel: d.live ? "Publish changes" : "Publish resource",
@@ -825,7 +830,7 @@ class Component extends DCLogic {
         gridCls: "st-edgrid" + (s.pvSize === "expanded" ? " is-expanded" : s.pvSize === "collapsed" ? " is-collapsed" : "") + " pane-" + s.pane,
         paneEdit: s.pane === "edit" ? "true" : "false", panePv: s.pane === "preview" ? "true" : "false", toEdit: function () { self.setState({ pane: "edit" }); }, toPv: function () { self.setState({ pane: "preview", pvSize: s.pvSize === "collapsed" ? "normal" : s.pvSize }); },
         url: "ruralhome.org/resources/" + (f.slug || "untitled"),
-        title: f.title || "Untitled resource", hasTitle: !!f.title, type: type, date: fmtLong(f.date) || "Publication date not set", summary: f.summary || "Add a short summary to see it here.", noSummary: !f.summary,
+        title: f.title || "Untitled resource", hasTitle: !!f.title, type: type, date: dateText(f) || "Publication date not set", summary: f.summary || "Add a short summary to see it here.", noSummary: !f.summary,
         topics: pvTopics, hasTopics: pvTopics.length > 0, cover: f.coverImg, hasCover: !!f.coverImg, noCover: !f.coverImg, coverAlt: f.coverAlt || "", coverBg: cov[0], coverFg: cov[1], coverAcc: cov[2], series: f.series || type,
         hasDl: !!f.pdfName, dlLabel: f.pdfLabel || ("Download " + (f.pdfName || "document")), sample: !!f.sample,
         blocks: blocks, related: relList, hasRelated: relList.length > 0, program: f.program, geo: f.geo, langs: f.lang.join(", ") || "English", audience: f.audience.join(", ") || "Not set", author: f.author, hasAuthor: !!f.author,

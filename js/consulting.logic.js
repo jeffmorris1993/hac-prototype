@@ -293,13 +293,13 @@ class Component extends DCLogic {
     const bump = function (patch) { patch.anim = s.anim + 1; self.setState(patch); };
     const pathways = needDefs.map(function (n, i) {
       const c = all.filter(function (r) { return textMatch(r) && needMatch(r, n[0]) && areaMatch(r, s.area); }).length;
-      return { num: i === 0 ? "" : "0" + i, label: n[1], countLabel: c + (c === 1 ? " service" : " services"), pressed: s.need === n[0] ? "true" : "false",
+      return { isAll: i === 0, num: i === 0 ? "" : "0" + i, label: n[1], countLabel: c + (c === 1 ? " service" : " services"), pressed: s.need === n[0] ? "true" : "false",
         select: function () { bump({ need: n[0] }); const el = document.getElementById("services"); if (el && el.scrollIntoView && n[0] !== s.need) setTimeout(function () { el.scrollIntoView({ behavior: self.reduced ? "auto" : "smooth", block: "start" }); }, 60); } };
     });
     const areas = [{ id: "all", category: "All areas" }].concat(all).map(function (r) {
       const c = r.id === "all" ? all.filter(function (x) { return textMatch(x) && needMatch(x, s.need); }).length : (textMatch(r) && needMatch(r, s.need) ? 1 : 0);
       return { label: r.category, count: c, pressed: s.area === r.id ? "true" : "false", select: function () { bump({ area: r.id }); } };
-    });
+    }).filter(function (a) { return a.count > 0 || a.pressed === "true"; });
 
     const openReq = function (areaName) {
       self.lastFocus = self.lastFocus || document.activeElement;

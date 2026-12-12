@@ -283,17 +283,17 @@ class Component extends DCLogic {
     });
 
     const allPubs = [
-      { lid: "section-515-brief", series: "Rural Research Brief", title: "USDA’s Section 515 Multifamily Housing Portfolio Continues to Shrink", date: "2026", type: "Research brief", tags: "preservation rental section 515 usda policy multifamily", bg: "#063B4D", fg: "#F6F3EB", acc: "#F0B526" },
-      { lid: "home-heating-brief", series: "Rural Research Brief", title: "It’s Cold Out There! Home Heating (and the Lack of) in Rural America", date: "Feb 2026", type: "Research brief", tags: "housing conditions energy heating", bg: "#9FD3E4", fg: "#063B4D", acc: "#063B4D" },
-      { lid: "rural-voices-capital", series: "Rural Voices", title: "You Can Do This Because You Are Small: Finding Capital for Affordable Rural Housing", date: "Feb 2026", type: "Magazine", tags: "financing capital lending", bg: "#F0B526", fg: "#182B30", acc: "#063B4D" },
-      { lid: "time-to-build", series: "HAC Report", title: "Time to Build: How Do We Develop More (Affordable) Housing in Rural America?", date: "Oct 2025", type: "Report", tags: "development production policy", bg: "#ADD16B", fg: "#182B30", acc: "#063B4D" },
-      { lid: "farmworker-brief", series: "Rural Research Brief", title: "Creating a Better Understanding of Farmworker Communities and Their Housing Conditions", date: "Apr 2024", type: "Research brief", tags: "farmworker housing conditions", bg: "#064760", fg: "#F6F3EB", acc: "#ADD16B" },
-      { lid: "taking-stock-2023", series: "Taking Stock", title: "Taking Stock of Rural America (2023 edition)", date: "2023", type: "Data", tags: "data demographics poverty housing conditions", bg: "#182B30", fg: "#F6F3EB", acc: "#F0B526" }
+      { lid: "section-515-brief", series: "Rural Research Brief", title: "USDA’s Section 515 Portfolio Continues to Shrink", date: "2026", type: "Policy brief", tags: "preservation rental section 515 usda policy multifamily", bg: "#063B4D", fg: "#F6F3EB", acc: "#ADD16B" },
+      { lid: "home-heating-brief", series: "Rural Research Brief", title: "It’s Cold Out There! Home Heating in Rural America", date: "Feb 2026", type: "Policy brief", tags: "housing conditions energy heating", bg: "#9FD3E4", fg: "#063B4D", acc: "#063B4D" },
+      { lid: "rural-voices-capital", series: "Rural Voices", title: "Finding Capital for Affordable Rural Housing", date: "Feb 2026", type: "Magazine", tags: "financing capital lending", bg: "#F0B526", fg: "#182B30", acc: "#063B4D" },
+      { lid: "time-to-build", series: "Rural Research Report", title: "Time to Build", date: "Oct 2025", type: "Research report", tags: "development production policy", bg: "#ADD16B", fg: "#182B30", acc: "#063B4D" },
+      { lid: "farmworker-brief", series: "Rural Research Brief", title: "Farmworker Communities and Their Housing Conditions", date: "Apr 2024", type: "Policy brief", tags: "farmworker housing conditions", bg: "#064760", fg: "#F6F3EB", acc: "#ADD16B" },
+      { lid: "taking-stock-2023", series: "Taking Stock", title: "Taking Stock of Rural America", date: "2023", type: "Research report", tags: "data demographics poverty housing conditions", bg: "#064760", fg: "#F6F3EB", acc: "#F0B526" }
     ];
     const chipDefs = [
       { label: "Housing preservation", q: "preservation" }, { label: "Farmworker housing", q: "farmworker" },
       { label: "Rural policy", q: "policy" }, { label: "Financing & capital", q: "capital" },
-      { label: "Housing conditions", q: "conditions" }, { label: "Rural veterans", q: "veterans" }
+      { label: "Housing conditions", q: "conditions" }, { label: "Housing development", q: "development" }
     ];
     const q = (s.query || "").trim().toLowerCase();
     const filtered = allPubs.filter(function (p) {
