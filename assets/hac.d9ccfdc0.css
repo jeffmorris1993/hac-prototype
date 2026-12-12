@@ -1145,3 +1145,4 @@ p{text-wrap:pretty}
   .hero__gable{height:60px}
   .hero__content{padding-bottom:max(104px,12svh)}
 }
+@media (max-width:600px){ .btn-row>.btn,.mobile-panel .btn-row .btn{flex:none;width:100%} }
